@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wit & Kindness Game</title>
+<style>
+:root{
+  --ink:#1f2a44; --muted:#52627d; --card:#ffffffcc; --pill:#ffffffb5; --pill2:#ffffffd4;
+  --shadow:0 18px 50px rgba(0,0,0,.12); --shadow2:0 10px 24px rgba(0,0,0,.10);
+  --radius:24px; --accent:#4f8cff; --accent2:#7b61ff; --gold:#ffd86f;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh;
+  font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 700px at 20% 0%, #dff1ff 0%, transparent 60%),
+    radial-gradient(1000px 700px at 85% 20%, #efe4ff 0%, transparent 55%),
+    linear-gradient(180deg, #eef6ff 0%, #dfe8ff 48%, #d8f0f4 100%);
+  padding:18px 12px 42px;
+}
+.container{max-width:980px;margin:0 auto;position:relative}
+.floaty{position:absolute;opacity:.28;pointer-events:none;animation:floaty 12s ease-in-out infinite;filter:blur(.2px)}
+.f1{top:70px;left:-6px;font-size:44px} .f2{top:180px;right:-8px;font-size:40px}
+@keyframes floaty{0%,100%{transform:translateY(0) translateX(0) rotate(-6deg)}50%{transform:translateY(-16px) translateX(8px) rotate(4deg)}}
+header{text-align:center;padding:10px 10px 16px}
+h1{margin:8px 0 6px;font-size:38px;letter-spacing:.3px;text-shadow:0 2px 0 rgba(255,255,255,.65)}
+.subtitle{color:var(--muted);font-size:16px;line-height:1.35;max-width:760px;margin:0 auto 8px}
+.tip{display:inline-block;margin-top:10px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.65);color:var(--muted);font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.tabs{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);border-radius:var(--radius);padding:10px;box-shadow:var(--shadow2);backdrop-filter:blur(12px)}
+.tabrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tab{border:0;cursor:pointer;padding:12px 16px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;letter-spacing:.2px;box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.tab.active{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 12px 26px rgba(79,140,255,.32)}
+.card{margin-top:14px;background:var(--card);border:1px solid rgba(255,255,255,.7);border-radius:28px;padding:22px 20px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){ .grid{grid-template-columns:1.1fr .9fr} }
+.sectionTitle{margin:0 0 8px;font-size:30px}
+.kicker{color:var(--muted);font-weight:800;font-size:14px;margin-top:2px}
+.softbox,.prompt,.mini-card,.gameTile{background:rgba(255,255,255,.56);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:0 10px 22px rgba(0,0,0,.08)}
+.softbox,.prompt{padding:14px 16px;font-size:17px;line-height:1.45}
+.mini-card,.gameTile{padding:14px}
+.badgeRow,.chips,.tileGrid{display:flex;gap:8px;flex-wrap:wrap}
+.badge,.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.7);font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.7)}
+.chip.active{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff}
+.btn{width:100%;border:0;margin-top:12px;padding:14px 16px;border-radius:18px;font-size:16px;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--pink2),var(--pink));box-shadow:0 12px 26px rgba(79,140,255,.24)}
+.btn.secondary{background:rgba(255,255,255,.55);color:var(--ink);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 22px rgba(0,0,0,.08)}
+.answerBtn{text-align:left}
+.pillmeter{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 22px rgba(0,0,0,.08)}
+.meterbar{flex:1;height:10px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden}
+.meterfill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.metertext{font-weight:1000;min-width:84px;text-align:right}
+.tileGrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){ .tileGrid{grid-template-columns:1fr 1fr} }
+.tileTitle{font-weight:1000;font-size:18px;margin-bottom:6px}
+.small{font-size:13px;color:var(--muted)}
+.hidden{display:none!important}
+.hr{height:1px;background:rgba(0,0,0,.08);margin:14px 0}
+.scoreBubble{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#fff4bf,#ffd56d);font-weight:1000;box-shadow:0 10px 22px rgba(0,0,0,.08)}
+.list{margin:10px 0 0;padding-left:18px;line-height:1.55}
+.list li{margin:6px 0}
+.microPrompt{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.68);font-size:14px;color:var(--muted);font-weight:800}
+.revealBox{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.72);box-shadow:0 10px 22px rgba(0,0,0,.08)}
+.textarea{width:100%;min-height:92px;margin-top:10px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.78);font:inherit;color:var(--ink);resize:vertical;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.helper{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="floaty f1">⚡</div>
+  <div class="floaty f2">🎮</div>
+
+  <header>
+    <h1>🧠 Wit & Kindness Game 🌟</h1>
+    <div class="subtitle">Play together, laugh together, and practice clever social thinking in a style that feels fun for everyone.</div>
+    <div class="subtitle">This game blends idioms, metaphors, sarcasm, analogies, social clues, abstract reasoning, playful wit, manners, and a little Spanish bonus fun.</div>
+    <div class="tip">Smart players understand people.</div>
+    <div class="subtitle" style="margin-top:10px"><span class="badge">💭 Think first</span> <span class="badge">🎤 Make your own answer</span> <span class="badge">👀 Try it in real life</span></div>
+  </header>
+
+  <section class="tabs">
+    <div class="tabrow">
+      <button class="tab active" data-tab="play">Play Together</button>
+      <button class="tab" data-tab="bonus">Bonus Games</button>
+      <button class="tab" data-tab="laugh">Laugh & Talk</button>
+      <button class="tab" data-tab="guide">Grown-Up Corner</button>
+    </div>
+  </section>
+
+  <section class="card tabpanel" id="tab-play">
+    <div class="grid">
+      <div>
+        <h2 class="sectionTitle">Choose the Smartest Move</h2>
+        <div class="kicker">Words, clues, tone, metaphor, wit, and respect all count as intelligence.</div>
+        <div class="badgeRow" style="margin-top:12px" id="filterChips"></div>
+        <div class="prompt" id="gamePrompt" style="margin-top:14px">Press <strong>Start a Round</strong> and solve one together.</div>
+        <div id="thinkFirst" class="microPrompt hidden">💭 What do you think before you look?</div>
+        <div id="answerArea"></div>
+        <div id="feedbackBox" class="softbox hidden" aria-live="polite" style="margin-top:12px"></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:12px">
+          <button class="btn" id="btnNew">Start a Round 🌟</button>
+          <button class="btn secondary hidden" id="btnNext">Next Round</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="mini-card">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="scoreBubble">⭐</div>
+            <div>
+              <div style="font-weight:1000;font-size:18px">Shared Smarts</div>
+              <div class="small">Celebrating clever, kind thinking for everyone</div>
+            </div>
+          </div>
+          <div class="pillmeter">
+            <div style="font-weight:1000">Stars</div>
+            <div class="meterbar"><div class="meterfill" id="winsFill"></div></div>
+            <div class="metertext" id="winsText">0</div>
+          </div>
+        </div>
+
+        <div class="mini-card" style="margin-top:12px">
+          <div class="tileTitle">What’s Inside</div>
+          <div class="tileGrid">
+            <div class="gameTile"><div class="tileTitle">🎭 Hidden Meaning</div><div class="small">Idioms, metaphors, and sarcasm that teach when words are not literal.</div></div>
+            <div class="gameTile"><div class="tileTitle">🧩 Pattern Thinking</div><div class="small">Analogies that build relationship and reasoning skills.</div></div>
+            <div class="gameTile"><div class="tileTitle">🔍 Social Clues</div><div class="small">Read faces, tone, body language, and what is really happening.</div></div>
+            <div class="gameTile"><div class="tileTitle">💬 Wit + Manners</div><div class="small">Respect, etiquette, clever replies, and abstract reasoning as social intelligence.</div></div>
+          </div>
+        </div>
+
+        <div class="mini-card" style="margin-top:12px">
+          <div class="tileTitle">Starter Library</div>
+          <div class="small">60 hand-built rounds with fresh content across every category.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card tabpanel hidden" id="tab-bonus">
+    <h2 class="sectionTitle">Bonus Games Away From the Screen</h2>
+    <div class="kicker">Little games you can try without the device.</div>
+    <div class="tileGrid" style="margin-top:12px">
+      <div class="gameTile"><div class="tileTitle">🎭 Tone Detective</div><div class="small">Take turns saying the same sentence in a kind tone, a sarcastic tone, and a tired tone. Guess which is which.</div></div><div class="gameTile"><div class="tileTitle">🧠 Smart Upgrade</div><div class="small">Start with a rude sentence like “Move.” Then turn it into three smarter versions together.</div></div><div class="gameTile"><div class="tileTitle">😂 Kind Comeback Challenge</div><div class="small">One person gives a playful tease. The other makes a witty answer that stays kind, not mean.</div></div><div class="gameTile"><div class="tileTitle">🕵️ Clue Hunt</div><div class="small">During dinner or a TV scene, notice one face clue, one voice clue, and one body clue.</div></div><div class="gameTile"><div class="tileTitle">🎲 Idiom Acting</div><div class="small">Act out an idiom without saying the words. The other person guesses the phrase and the meaning.</div></div><div class="gameTile"><div class="tileTitle">💬 Same Words, New Meaning</div><div class="small">Say “Fine.” in three different ways and talk about how the meaning changes each time.</div></div><div class="gameTile"><div class="tileTitle">⭐ Spanish Treasure</div><div class="small">Pick one Spanish bonus word from the game and use it naturally later today.</div></div><div class="gameTile"><div class="tileTitle">🎤 Polite Remix</div><div class="small">Take bossy phrases and remix them into respectful, socially smart lines.</div></div>
+    </div>
+  </section>
+
+  <section class="card tabpanel hidden" id="tab-laugh">
+    <h2 class="sectionTitle">Laugh & Talk</h2>
+    <div class="kicker">Tiny conversation starters for playful back-and-forth.</div>
+    <div class="tileGrid" style="margin-top:12px">
+      <div class="mini-card">
+        <div class="tileTitle">Say It With Wit</div>
+        <div class="softbox" id="witPrompt" style="margin-top:10px">Press the button for a silly prompt.</div>
+        <button class="btn secondary" id="btnWit">Give Us a Prompt</button>
+      </div>
+      <div class="mini-card">
+        <div class="tileTitle">Family Laugh Line</div>
+        <div class="softbox" id="jokePrompt" style="margin-top:10px">Press the button for a playful line.</div>
+        <button class="btn secondary" id="btnJoke">Make Us Smile</button>
+      </div>
+    </div>
+    <div class="tileGrid" style="margin-top:12px">
+      <div class="gameTile"><div class="tileTitle">Literal or Not?</div><div class="small">After someone says something funny, ask whether it was literal, playful, or sarcastic.</div></div>
+      <div class="gameTile"><div class="tileTitle">Clue Catcher</div><div class="small">Ask, “What clue gave it away: face, voice, words, or body?”</div></div>
+      <div class="gameTile"><div class="tileTitle">Witty but Kind</div><div class="small">Try making a comeback that is funny without hurting anyone.</div></div>
+      <div class="gameTile"><div class="tileTitle">Smart Repair</div><div class="small">Practice how to fix a rude moment with one better sentence.</div></div>
+    </div>
+  </section>
+
+  <section class="card tabpanel hidden" id="tab-guide">
+    <h2 class="sectionTitle">Grown-Up Corner</h2>
+    <div class="softbox">
+      Build <strong>respect, etiquette, assemblies behavior, and manners as intelligence</strong>, so social choices feel like advanced thinking instead of correction.
+    </div>
+    <div class="tileGrid" style="margin-top:12px">
+      <div class="gameTile"><div class="tileTitle">Why it works</div><div class="small">Idioms and metaphors teach non-literal language. Sarcasm teaches tone and mismatch. Analogies build relationship thinking. Social clues teach what is under the surface. Abstract reasoning adds metaphor and conceptual thinking. Manners and wit turn respect into visible intelligence.</div></div>
+      <div class="gameTile"><div class="tileTitle">How to play</div><div class="small">Let your child answer first. Then ask: “What clue helped?” “Why is that the smart move?” “What would be a funny but kind answer?” and “Where could this show up in real life today?”</div></div>
+    </div>
+    <div class="small" style="margin-top:14px">Fun Corner for Everyone</div>
+  </section>
+</div>
+
+<script>
+const WINS_KEY = "wit_kindness_wins_v5";
+const GAME_ITEMS = [{"type": "Idioms", "question": "Before the talent show, your cousin says, \"Knock them dead.\"", "prompt": "What does she really mean?", "choices": ["Scare everyone", "Do an amazing job", "Leave the stage"], "correctIndex": 1, "why": "This idiom means do really well, not harm anyone.", "spanish": "éxito"}, {"type": "Idioms", "question": "Your coach says, \"We’re in the home stretch.\"", "prompt": "What is the hidden meaning?", "choices": ["Go home now", "We are near the end", "Start stretching"], "correctIndex": 1, "why": "Home stretch means the final part of something.", "spanish": "final"}, {"type": "Idioms", "question": "Mom says, \"Use your noodle.\"", "prompt": "What does she mean?", "choices": ["Cook pasta", "Think hard", "Eat lunch"], "correctIndex": 1, "why": "Use your noodle is a playful way to say think.", "spanish": "pensar"}, {"type": "Idioms", "question": "A friend says, \"That test was no picnic.\"", "prompt": "What does that mean?", "choices": ["There was food", "It was not easy", "It happened outside"], "correctIndex": 1, "why": "No picnic means something was difficult or unpleasant.", "spanish": "difícil"}, {"type": "Idioms", "question": "Your aunt says, \"Sleep on it.\"", "prompt": "What smart meaning fits best?", "choices": ["Take a nap immediately", "Think about it before deciding", "Go back to bed forever"], "correctIndex": 1, "why": "It means wait and think before making a choice.", "spanish": "decidir"}, {"type": "Idioms", "question": "Your brother says, \"I’m all ears.\"", "prompt": "What does he mean?", "choices": ["He turned into giant ears", "He is listening carefully", "He wants new earrings"], "correctIndex": 1, "why": "All ears means fully ready to listen.", "spanish": "escuchar"}, {"type": "Idioms", "question": "Your neighbor says, \"Don’t cry over spilled milk.\"", "prompt": "What is the hidden lesson?", "choices": ["Never drink milk", "Do not stay upset about something already done", "Clean only with tears"], "correctIndex": 1, "why": "This idiom means move on from small mistakes or accidents.", "spanish": "accidente"}, {"type": "Idioms", "question": "Your teacher says, \"Let’s call it a day.\"", "prompt": "What does that mean?", "choices": ["Phone the daytime", "Stop working for now", "Say today’s date out loud"], "correctIndex": 1, "why": "Call it a day means finish for now.", "spanish": "terminar"}, {"type": "Metaphors", "question": "A coach says, \"Our team is a well-oiled machine.\"", "prompt": "What does that metaphor suggest?", "choices": ["The team is covered in oil", "The team works smoothly together", "The team is made of metal"], "correctIndex": 1, "why": "A machine metaphor suggests smooth, coordinated teamwork.", "spanish": "equipo"}, {"type": "Metaphors", "question": "Your friend says, \"My backpack is a black hole.\"", "prompt": "What do they probably mean?", "choices": ["It lives in space", "Things disappear inside it", "It is painted black"], "correctIndex": 1, "why": "A black hole metaphor suggests things vanish and are hard to find.", "spanish": "mochila"}, {"type": "Metaphors", "question": "A teacher says, \"Her words were sunshine.\"", "prompt": "What is the hidden meaning?", "choices": ["She spoke about weather", "Her words felt warm and comforting", "Her voice was very loud"], "correctIndex": 1, "why": "Sunshine often symbolizes warmth, hope, and kindness.", "spanish": "sol"}, {"type": "Metaphors", "question": "Someone says, \"That hallway was a zoo this morning.\"", "prompt": "What does that most likely mean?", "choices": ["Animals escaped at school", "It was noisy and chaotic", "Tickets were sold"], "correctIndex": 1, "why": "Calling a place a zoo suggests it felt wild and disorderly.", "spanish": "ruidoso"}, {"type": "Metaphors", "question": "Your sister says, \"I’m drowning in homework.\"", "prompt": "What is the best meaning?", "choices": ["Her papers are underwater", "She has way too much homework", "She is at the pool"], "correctIndex": 1, "why": "Drowning is used as a metaphor for being overwhelmed.", "spanish": "tarea"}, {"type": "Metaphors", "question": "A classmate says, \"My brain is a browser with too many tabs open.\"", "prompt": "What are they telling you?", "choices": ["They use the internet in class", "They feel mentally overloaded", "They forgot the alphabet"], "correctIndex": 1, "why": "Too many tabs suggests too many thoughts competing at once.", "spanish": "cerebro"}, {"type": "Metaphors", "question": "Someone says, \"He has a heart of stone.\"", "prompt": "What does that suggest?", "choices": ["His heart is literally a rock", "He seems cold or unfeeling", "He needs more exercise"], "correctIndex": 1, "why": "Stone suggests hardness and lack of warmth.", "spanish": "corazón"}, {"type": "Metaphors", "question": "Your mom says, \"The house became a tornado after your cousins visited.\"", "prompt": "What is she really saying?", "choices": ["A storm came indoors", "The house got very messy fast", "Everyone started flying"], "correctIndex": 1, "why": "Tornado is a metaphor for sudden chaos and mess.", "spanish": "desorden"}, {"type": "Sarcasm", "question": "It is pouring rain and your brother says, \"Perfect weather for a picnic.\"", "prompt": "What does he really mean?", "choices": ["He truly wants a picnic", "The weather is bad for a picnic", "He forgot it was raining"], "correctIndex": 1, "why": "Sarcasm often says the opposite of what is meant.", "spanish": "lluvia"}, {"type": "Sarcasm", "question": "After dropping a huge stack of papers, someone says, \"Well, that went smoothly.\"", "prompt": "What is the smart meaning?", "choices": ["It went smoothly", "It did not go smoothly at all", "They love paper"], "correctIndex": 1, "why": "The comment is ironic because the situation was clearly messy.", "spanish": "papeles"}, {"type": "Sarcasm", "question": "Your friend trips on their own shoelace and says, \"I am grace itself.\"", "prompt": "What do they mean?", "choices": ["They are elegant right now", "They know they were clumsy", "They are talking about someone named Grace"], "correctIndex": 1, "why": "This sarcastic line pokes fun at obvious clumsiness.", "spanish": "torpe"}, {"type": "Sarcasm", "question": "The internet freezes during a game and your cousin says, \"Amazing speed today.\"", "prompt": "What is the hidden meaning?", "choices": ["The internet is fast", "The internet is frustratingly slow", "The game is over"], "correctIndex": 1, "why": "Sarcasm highlights the opposite of reality.", "spanish": "rápido"}, {"type": "Sarcasm", "question": "Someone waits in a very long line and says, \"Oh good, my favorite hobby.\"", "prompt": "What do they probably mean?", "choices": ["They love lines", "They do not enjoy this at all", "They collect hobbies"], "correctIndex": 1, "why": "The exaggeration signals annoyance, not delight.", "spanish": "fila"}, {"type": "Sarcasm", "question": "A student spills glitter and says, \"Fantastic, exactly what this room needed.\"", "prompt": "What is the real meaning?", "choices": ["The room needed glitter", "This is inconvenient and messy", "They are decorating"], "correctIndex": 1, "why": "Sarcasm often covers frustration with playful words.", "spanish": "brillantina"}, {"type": "Sarcasm", "question": "After the loudest fire drill ever, your classmate says, \"That was relaxing.\"", "prompt": "What does that mean?", "choices": ["They feel calm", "It was not relaxing at all", "They like alarms"], "correctIndex": 1, "why": "The statement means the opposite of the obvious experience.", "spanish": "relajante"}, {"type": "Sarcasm", "question": "Your sister looks at a mountain of dishes and says, \"Tiny job.\"", "prompt": "What is she really saying?", "choices": ["It will take almost no time", "It is a big job", "She wants more dishes"], "correctIndex": 1, "why": "Calling a huge task tiny is sarcastic understatement.", "spanish": "platos"}, {"type": "Analogies", "question": "Pencil is to write as scissors are to _____.", "prompt": "Pick the best match.", "choices": ["sleep", "cut", "dance"], "correctIndex": 1, "why": "A pencil writes and scissors cut.", "spanish": "cortar"}, {"type": "Analogies", "question": "Bird is to nest as bee is to _____.", "prompt": "Which answer fits the relationship?", "choices": ["hive", "helmet", "leaf"], "correctIndex": 0, "why": "A bird lives in a nest and a bee lives in a hive.", "spanish": "colmena"}, {"type": "Analogies", "question": "Chef is to kitchen as teacher is to _____.", "prompt": "What place matches best?", "choices": ["classroom", "garage", "sidewalk"], "correctIndex": 0, "why": "Each person is matched with the place where they do their work.", "spanish": "salón"}, {"type": "Analogies", "question": "Seed is to plant as egg is to _____.", "prompt": "Choose the best relationship.", "choices": ["bird", "nest", "feather"], "correctIndex": 0, "why": "A seed can grow into a plant, and an egg can hatch into a bird.", "spanish": "huevo"}, {"type": "Analogies", "question": "Whisper is to quiet as shout is to _____.", "prompt": "What word matches?", "choices": ["loud", "small", "soft"], "correctIndex": 0, "why": "Whispers are quiet, and shouts are loud.", "spanish": "fuerte"}, {"type": "Analogies", "question": "Book is to read as song is to _____.", "prompt": "What action fits?", "choices": ["listen", "fold", "paint"], "correctIndex": 0, "why": "You read a book and listen to a song.", "spanish": "escuchar"}, {"type": "Analogies", "question": "Thermometer is to temperature as ruler is to _____.", "prompt": "Choose the best match.", "choices": ["length", "thirst", "brightness"], "correctIndex": 0, "why": "Each tool measures something specific.", "spanish": "longitud"}, {"type": "Analogies", "question": "Helmet is to protect as flashlight is to _____.", "prompt": "What fits the relationship?", "choices": ["shine", "hide", "spill"], "correctIndex": 0, "why": "A helmet protects, and a flashlight shines light to help you see.", "spanish": "luz"}, {"type": "Social Clues", "question": "A classmate says, \"I’m fine,\" but avoids eye contact and folds their arms tightly.", "prompt": "What is the smartest guess?", "choices": ["They are definitely fine", "They may be upset or uncomfortable", "They want to tell a joke"], "correctIndex": 1, "why": "Body language can reveal feelings that words are hiding.", "spanish": "ojos"}, {"type": "Social Clues", "question": "Your friend keeps glancing at the clock while you talk.", "prompt": "What social clue stands out?", "choices": ["They may need to leave soon", "They love clocks", "They forgot your name"], "correctIndex": 0, "why": "Looking at the clock often signals time pressure or impatience.", "spanish": "reloj"}, {"type": "Social Clues", "question": "Someone laughs with everyone else, but their smile disappears right away.", "prompt": "What might be true?", "choices": ["They are totally relaxed", "They may be hiding hurt or discomfort", "They want more homework"], "correctIndex": 1, "why": "A fast expression change can reveal hidden feelings.", "spanish": "sonrisa"}, {"type": "Social Clues", "question": "A student answers, \"Sure,\" very softly after being picked, and their shoulders slump.", "prompt": "What is a smart interpretation?", "choices": ["They feel excited", "They may feel unsure or disappointed", "They are pretending to be sleepy"], "correctIndex": 1, "why": "Words and posture together suggest reluctance.", "spanish": "hombros"}, {"type": "Social Clues", "question": "Your cousin keeps inching toward the door while adults are still talking.", "prompt": "What might that mean?", "choices": ["They want to stay longer", "They may be ready to leave", "They forgot how doors work"], "correctIndex": 1, "why": "Moving toward the exit is a common clue that someone wants to go.", "spanish": "puerta"}, {"type": "Social Clues", "question": "A friend says, \"It’s okay,\" then gets extra quiet for the rest of lunch.", "prompt": "What is most likely true?", "choices": ["Everything is fine", "They may still feel upset", "They suddenly got very hungry"], "correctIndex": 1, "why": "Long silence after a hard moment can signal lingering hurt feelings.", "spanish": "almuerzo"}, {"type": "Social Clues", "question": "Someone keeps nodding, but asks the same question three times.", "prompt": "What is the smartest move?", "choices": ["Assume they understand", "Explain again in a different way", "Laugh and walk away"], "correctIndex": 1, "why": "Repeating the question is a clue they still need help understanding.", "spanish": "explicar"}, {"type": "Social Clues", "question": "Your friend is smiling, but their hands are twisting their sleeve during a big announcement.", "prompt": "What clue matters most?", "choices": ["They feel calm", "They may be nervous even if they smile", "They want to dance"], "correctIndex": 1, "why": "Fidgeting can signal anxiety even when a face looks cheerful.", "spanish": "nervioso"}, {"type": "Abstract Reasoning", "question": "Her mind is a maze.", "prompt": "What does this metaphor suggest?", "choices": ["She is physically lost", "Her thinking is complex and hard to follow", "She likes maps"], "correctIndex": 1, "why": "A maze maps complexity and confusion onto the way someone thinks.", "spanish": "laberinto"}, {"type": "Abstract Reasoning", "question": "Time is a thief.", "prompt": "What is the smartest interpretation?", "choices": ["Time commits crimes", "Time takes things away from us", "Time moves backward"], "correctIndex": 1, "why": "The metaphor suggests time steals moments, youth, or opportunities.", "spanish": "ladrón"}, {"type": "Abstract Reasoning", "question": "He hit a wall while studying.", "prompt": "What does that mean?", "choices": ["He crashed into a real wall", "He stopped making progress", "He built something"], "correctIndex": 1, "why": "A wall represents a barrier that blocks progress.", "spanish": "pared"}, {"type": "Abstract Reasoning", "question": "Her ideas blossomed.", "prompt": "Choose the best meaning.", "choices": ["They disappeared", "They grew and developed", "They became noisy"], "correctIndex": 1, "why": "Blossoming maps plant growth onto the development of ideas.", "spanish": "florecieron"}, {"type": "Abstract Reasoning", "question": "Life is a journey.", "prompt": "What two things are being connected?", "choices": ["Travel and human life", "Cars and roads", "Maps and homework"], "correctIndex": 0, "why": "Journey gives structure for understanding life stages, choices, and direction.", "spanish": "viaje"}, {"type": "Abstract Reasoning", "question": "She is on fire in tonight’s game.", "prompt": "In a sports context, what does this mean?", "choices": ["She is literally burning", "She is performing extremely well", "She is in danger"], "correctIndex": 1, "why": "Fire maps heat and intensity onto strong performance.", "spanish": "encendida"}, {"type": "Abstract Reasoning", "question": "Their friendship cracked.", "prompt": "What happened?", "choices": ["It became stronger", "It became damaged or fragile", "It became funny"], "correctIndex": 1, "why": "Cracking maps physical damage onto a relationship.", "spanish": "agrietó"}, {"type": "Abstract Reasoning", "question": "His words were a bridge.", "prompt": "What does the bridge represent?", "choices": ["He builds things", "His words helped people connect or understand each other", "He was standing outside"], "correctIndex": 1, "why": "A bridge connects separate places, so the metaphor suggests connection or understanding.", "spanish": "puente"}, {"type": "Abstract Reasoning", "question": "The classroom was a zoo.", "prompt": "What is the best interpretation?", "choices": ["Animals escaped into class", "The room was loud, wild, and hard to control", "The class went on a trip"], "correctIndex": 1, "why": "Zoo maps noisy, chaotic activity onto the classroom.", "spanish": "zoológico"}, {"type": "Abstract Reasoning", "question": "Her voice was velvet.", "prompt": "What quality is being mapped?", "choices": ["Softness and smoothness", "Loudness and speed", "Confusion and fear"], "correctIndex": 0, "why": "Velvet suggests a soft, smooth feeling, which maps onto the sound of her voice.", "spanish": "terciopelo"}, {"type": "Abstract Reasoning", "question": "He exploded when he saw the broken project.", "prompt": "What does exploded mean here?", "choices": ["He literally burst apart", "He became suddenly very angry", "He ran outside"], "correctIndex": 1, "why": "Exploded maps sudden force onto a strong emotional reaction.", "spanish": "explotó"}, {"type": "Abstract Reasoning", "question": "Fix this metaphor: “His ideas ran loudly through silence.”", "prompt": "What is wrong with it?", "choices": ["The imagery is mixed and unclear", "It is too literal", "It is too polite"], "correctIndex": 0, "why": "The sentence combines clashing images in a way that makes the metaphor hard to understand.", "spanish": "metáfora"}, {"type": "Manners & Wit", "question": "You need to squeeze by someone’s chair at a table.", "prompt": "What is the smartest thing to say?", "choices": ["Scoot", "Excuse me, may I get by?", "Just bump the chair"], "correctIndex": 1, "why": "Clear, polite words help people cooperate comfortably.", "spanish": "permiso"}, {"type": "Manners & Wit", "question": "A friend says, \"You brought enough pencils for a tiny office.\"", "prompt": "Which answer is witty and kind?", "choices": ["At least I came prepared", "Yes, my supply department is thriving", "Mind your own business"], "correctIndex": 1, "why": "This answer keeps the joke playful without turning sharp.", "spanish": "oficina"}, {"type": "Manners & Wit", "question": "You borrow a charger from your cousin and finish using it.", "prompt": "What is the smartest next move?", "choices": ["Leave it on the floor", "Return it and thank them", "Keep it for next week"], "correctIndex": 1, "why": "Returning borrowed things builds trust and respect.", "spanish": "cargador"}, {"type": "Manners & Wit", "question": "Someone says, \"Wow, you packed a serious lunch.\"", "prompt": "What is a witty but friendly reply?", "choices": ["It’s called strategy and snacks", "Why do you care?", "You’re weird"], "correctIndex": 0, "why": "Playful confidence can connect people when it stays friendly.", "spanish": "comida"}, {"type": "Manners & Wit", "question": "You realize you interrupted someone in the middle of their story.", "prompt": "What is the smartest repair?", "choices": ["Keep going", "Say, \"Sorry—go ahead.\"", "Pretend not to notice"], "correctIndex": 1, "why": "A quick repair shows awareness and respect.", "spanish": "adelante"}, {"type": "Manners & Wit", "question": "A classmate says, \"That is a very organized binder.\"", "prompt": "Which comeback is witty and kind?", "choices": ["Thank you, my papers enjoy structure", "Unlike yours", "Don’t look at it"], "correctIndex": 0, "why": "It adds humor without insulting anyone.", "spanish": "papeles"}, {"type": "Manners & Wit", "question": "You disagree with a game rule at a friend’s house.", "prompt": "What is the smartest move?", "choices": ["Announce their rule is stupid", "Ask politely if they can explain the rule", "Quit dramatically"], "correctIndex": 1, "why": "Polite questions work better than rude reactions.", "spanish": "regla"}, {"type": "Manners & Wit", "question": "Your sibling says, \"That hairstyle has a lot of personality.\"", "prompt": "What is a witty, kind answer?", "choices": ["Yes, it arrived with opinions", "Be mean back", "Storm away"], "correctIndex": 0, "why": "A playful reply can keep the moment light without conflict.", "spanish": "peinado"}];
+const WIT_PROMPTS = ["Turn a rude sentence into a smarter, kinder sentence.", "Make up a silly idiom for being very hungry.", "Say one playful line and then explain what it really means.", "Think of a witty comeback that is funny but not mean.", "Change “Move” into a respectful smart sentence.", "Invent a phrase for a super messy room.", "Say a dramatic line for being late to dinner.", "Make a polite answer sound a little more clever.", "Tell a joke answer, then tell the serious answer.", "Take a grumpy sentence and polish it into social gold."];
+const JOKES = ["Why did the respectful pencil say sorry? It did not mean to draw so much attention.", "Why was the analogy calm? It always knew how things were related.", "What do good manners wear? Their thinking caps.", "Why did sarcasm lose at hide-and-seek? Its tone gave it away.", "What did the kind comeback say? I can be funny without being mean.", "Why did the social detective smile? The clues were speaking loudly.", "What is a polite tornado’s favorite phrase? Excuse my whirlwind.", "Why did the idiom blush? Everyone took it literally."];
+let wins = 0, currentItem = null, currentFilter = "All", lastQuestion = "", lastWit = "", lastJoke = "";
+
+function $(id){ return document.getElementById(id); }
+function saveWins(){ localStorage.setItem(WINS_KEY, String(wins)); }
+function loadWins(){ const raw = parseInt(localStorage.getItem(WINS_KEY) || "0", 10); wins = Number.isFinite(raw) ? Math.max(0, raw) : 0; }
+function renderWins(){ $("winsText").textContent = String(wins); $("winsFill").style.width = Math.min(100, wins * 2) + "%"; }
+function setTab(name){ document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === name)); document.querySelectorAll(".tabpanel").forEach(p => p.classList.add("hidden")); $("tab-" + name).classList.remove("hidden"); }
+function escapeHtml(s){ return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+function renderFilters(){
+  const types = ["All","Idioms","Metaphors","Sarcasm","Analogies","Social Clues","Abstract Reasoning","Manners & Wit"];
+  const wrap = $("filterChips"); wrap.innerHTML = "";
+  types.forEach(type => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (currentFilter === type ? " active" : "");
+    btn.textContent = type;
+    btn.onclick = () => { currentFilter = type; renderFilters(); nextRound(); };
+    wrap.appendChild(btn);
+  });
+}
+function pool(){ return currentFilter === "All" ? GAME_ITEMS : GAME_ITEMS.filter(item => item.type === currentFilter); }
+function randomFrom(list, avoid=""){
+  if(list.length === 1) return list[0];
+  let pick = list[Math.floor(Math.random() * list.length)];
+  let tries = 0;
+  while(((pick.question && pick.question === avoid) || (typeof pick === "string" && pick === avoid)) && tries < 12){
+    pick = list[Math.floor(Math.random() * list.length)];
+    tries++;
+  }
+  return pick;
+}
+function nextRound(){
+  const choices = pool();
+  currentItem = randomFrom(choices, lastQuestion);
+  lastQuestion = currentItem.question;
+  $("feedbackBox").classList.add("hidden");
+  $("feedbackBox").innerHTML = "";
+  $("btnNext").classList.add("hidden");
+  $("thinkFirst").classList.remove("hidden");
+  $("gamePrompt").innerHTML = `
+    <div class="badgeRow" style="margin-bottom:10px">
+      <span class="badge">Round type: ${escapeHtml(currentItem.type)}</span>
+      <span class="badge">Find the smart move</span>
+    </div>
+    <div style="font-weight:1000;font-size:22px;line-height:1.35">${escapeHtml(currentItem.question)}</div>
+    <div class="kicker" style="margin-top:10px">${escapeHtml(currentItem.prompt)}</div>
+  `;
+  $("answerArea").innerHTML = "";
+  currentItem.choices.forEach((choice, index) => {
+    const btn = document.createElement("button");
+    btn.className = "btn secondary answerBtn";
+    btn.innerHTML = `${index + 1}. ${escapeHtml(choice)}`;
+    btn.onclick = () => checkAnswer(index);
+    $("answerArea").appendChild(btn);
+  });
+}
+function checkAnswer(index){
+  const box = $("feedbackBox");
+  $("thinkFirst").classList.add("hidden");
+  if(index === currentItem.correctIndex){
+    wins += 1; saveWins(); renderWins();
+    box.innerHTML = `
+      <strong>🧠 That is the smart move.</strong><br><br>
+      ${escapeHtml(currentItem.why)}
+      <div class="hr"></div>
+      <strong>💭 What clue helped?</strong>
+      <ul class="list">
+        <li>Was it the words, the tone, the social clue, or the respectful choice?</li>
+        <li>How does this answer show clever, kind thinking?</li>
+      </ul>
+      <div class="revealBox">
+        <strong>🎤 Your turn:</strong><br>
+        Can you make your own witty or kind answer?
+        <button class="btn secondary" style="margin-top:10px" onclick="toggleCreateMode()">Try Your Own Answer 🎤</button>
+        <div id="createMode" class="hidden" style="margin-top:10px">
+          <textarea id="ownAnswer" class="textarea" placeholder="Write your own smart, funny, or kind version..."></textarea>
+          <div class="helper">No score here—just practice making your own socially smart response.</div>
+        </div>
+      </div>
+      <div class="revealBox">
+        <strong>👀 Real-life moment:</strong><br>
+        Watch for a time to use this idea today.
+      </div>
+      <div class="softbox" style="margin-top:12px">
+        <strong>⭐ Spanish bonus:</strong><br>
+        Can you guess a matching Spanish word?<br><br>
+        <button class="btn secondary" onclick="this.outerHTML='<div><strong>Answer:</strong> ${escapeHtml(currentItem.spanish)}</div>'">Show answer</button>
+      </div>
+    `;
+    box.classList.remove("hidden");
+    $("btnNext").classList.remove("hidden");
+    [...$("answerArea").querySelectorAll("button")].forEach(btn => btn.disabled = true);
+  } else {
+    box.innerHTML = `<strong>✨ Good try.</strong><br><br>Let’s think again together. Which answer sounds the most clue-aware, clever, respectful, or socially smart?`;
+    box.classList.remove("hidden");
+  }
+}
+function toggleCreateMode(){
+  const box = $("createMode");
+  if(!box) return;
+  box.classList.toggle("hidden");
+  if(!box.classList.contains("hidden")) $("ownAnswer").focus();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadWins(); renderWins(); renderFilters();
+  document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+  $("btnNew").addEventListener("click", nextRound);
+  $("btnNext").addEventListener("click", nextRound);
+  $("btnWit").addEventListener("click", () => { const p = randomFrom(WIT_PROMPTS, lastWit); lastWit = p; $("witPrompt").textContent = p; });
+  $("btnJoke").addEventListener("click", () => { const j = randomFrom(JOKES, lastJoke); lastJoke = j; $("jokePrompt").textContent = j; });
+});
+</script>
+</body>
+</html>
